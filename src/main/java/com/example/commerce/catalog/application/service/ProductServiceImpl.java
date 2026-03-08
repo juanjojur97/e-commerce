@@ -1,6 +1,7 @@
 package com.example.commerce.catalog.application.service;
 
 import com.example.commerce.catalog.domain.enums.ProductStatus;
+import com.example.commerce.catalog.domain.filter.ProductFilter;
 import com.example.commerce.catalog.domain.model.Product;
 import com.example.commerce.catalog.domain.repository.ProductRepository;
 import com.example.commerce.catalog.infrastructure.dto.input.ProductRequestDto;
@@ -8,6 +9,8 @@ import com.example.commerce.catalog.infrastructure.dto.output.ProductResponseDto
 import com.example.commerce.catalog.infrastructure.mapper.ProductMapper;
 import com.example.commerce.shared.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -73,5 +76,12 @@ public class ProductServiceImpl implements  ProductService {
         productRepository.findById(id)
                 .orElseThrow(() -> new BusinessException("Producto no encontrado con id: " + id));
         productRepository.deleteById(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<ProductResponseDto> findAllWithFilters(ProductFilter filter, Pageable pageable) {
+        return productRepository.findAllWithFilters(filter, pageable)
+                .map(productMapper::toResponseDto);
     }
 }

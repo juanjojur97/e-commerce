@@ -1,6 +1,9 @@
 package com.example.commerce.catalog.domain.repository;
 
+import com.example.commerce.catalog.domain.filter.ProductFilter;
 import com.example.commerce.catalog.domain.model.Product;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -10,4 +13,5 @@ public interface ProductRepository {
     Optional<Product> findById(Long id);
     List<Product> findAll();
     void deleteById(Long id);
+    Page<Product> findAllWithFilters(ProductFilter filter, Pageable pageable);
 }

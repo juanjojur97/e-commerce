@@ -1,9 +1,14 @@
 package com.example.commerce.catalog.infrastructure.persistence.repository;
 
+import com.example.commerce.catalog.domain.filter.ProductFilter;
 import com.example.commerce.catalog.domain.model.Product;
 import com.example.commerce.catalog.domain.repository.ProductRepository;
 import com.example.commerce.catalog.infrastructure.mapper.ProductMapper;
+import com.example.commerce.catalog.infrastructure.persistence.entity.ProductJpaEntity;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -34,5 +39,11 @@ public class ProductRepositoryAdapter implements ProductRepository {
     @Override
     public void deleteById(Long id) {
         jpaRepository.deleteById(id);
+    }
+
+    @Override
+    public Page<Product> findAllWithFilters(ProductFilter filter, Pageable pageable) {
+        Specification<ProductJpaEntity> spec = ProductSpecification.build(filter);
+        return jpaRepository.findAll(spec, pageable).map(mapper::toDomain);
     }
 }
